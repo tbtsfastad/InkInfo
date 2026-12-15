@@ -1,5 +1,5 @@
 [versions]
-inkinfoRelease = "1.0.6"
+inkinfoRelease = "1.0.7"
 agp = "9.1.1"
 coreKtx = "1.17.0"
 coroutines = "1.10.2"

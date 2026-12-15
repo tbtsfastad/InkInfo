@@ -126,6 +126,7 @@ object InkInfoUtil {
     suspend fun install_attribution(context: Context): InstallAttributionParams {
         val appContext = context.applicationContext
         val packageInfo = appContext.packageInfo()
+        val firstInstallTimeMillis = packageInfo.firstInstallTime
         val referrerDetails = appContext.installReferrerDetails()
         val referrerUrl = referrerDetails?.installReferrer.orEmpty()
         if (referrerUrl.isNotEmpty()) {
@@ -146,12 +147,16 @@ object InkInfoUtil {
             install_version = referrerDetails?.installVersion.orEmpty(),
             user_agent = user_agent(appContext),
             lat = adInfo?.isLimitAdTrackingEnabled ?: false,
-            referrer_click_timestamp_seconds = referrerDetails?.referrerClickTimestampSeconds ?: 0L,
-            install_begin_timestamp_seconds = referrerDetails?.installBeginTimestampSeconds ?: 0L,
-            referrer_click_timestamp_server_seconds = referrerDetails?.referrerClickTimestampServerSeconds ?: 0L,
-            install_begin_timestamp_server_seconds = referrerDetails?.installBeginTimestampServerSeconds ?: 0L,
-            install_first_seconds = packageInfo.firstInstallTime / 1000,
-            last_update_seconds = packageInfo.lastUpdateTime / 1000,
+            referrer_click_timestamp_seconds = referrerDetails?.referrerClickTimestampSeconds
+                ?.times(1000L) ?: firstInstallTimeMillis,
+            install_begin_timestamp_seconds = referrerDetails?.installBeginTimestampSeconds
+                ?.times(1000L) ?: firstInstallTimeMillis,
+            referrer_click_timestamp_server_seconds = referrerDetails?.referrerClickTimestampServerSeconds
+                ?.times(1000L) ?: firstInstallTimeMillis,
+            install_begin_timestamp_server_seconds = referrerDetails?.installBeginTimestampServerSeconds
+                ?.times(1000L) ?: firstInstallTimeMillis,
+            install_first_seconds = firstInstallTimeMillis,
+            last_update_seconds = if (referrerDetails == null) firstInstallTimeMillis else packageInfo.lastUpdateTime,
             google_play_instant = referrerDetails?.googlePlayInstantParam ?: false,
         )
     }
