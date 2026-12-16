@@ -32,12 +32,12 @@ object InkInfoUtil {
         val install_version: String,
         val user_agent: String,
         val lat: Boolean,
-        val referrer_click_timestamp_seconds: Long,
-        val install_begin_timestamp_seconds: Long,
-        val referrer_click_timestamp_server_seconds: Long,
-        val install_begin_timestamp_server_seconds: Long,
-        val install_first_seconds: Long,
-        val last_update_seconds: Long,
+        val referrer_click_timestamp_milliseconds: Long,
+        val install_begin_timestamp_milliseconds: Long,
+        val referrer_click_timestamp_server_milliseconds: Long,
+        val install_begin_timestamp_server_milliseconds: Long,
+        val install_first_milliseconds: Long,
+        val last_update_milliseconds: Long,
         val google_play_instant: Boolean,
     )
 
@@ -123,6 +123,12 @@ object InkInfoUtil {
         }
     }
 
+    fun install_first_milliseconds(context: Context): Long =
+        context.applicationContext.packageInfo().firstInstallTime
+
+    fun last_update_milliseconds(context: Context): Long =
+        context.applicationContext.packageInfo().lastUpdateTime
+
     suspend fun install_attribution(context: Context): InstallAttributionParams {
         val appContext = context.applicationContext
         val packageInfo = appContext.packageInfo()
@@ -147,16 +153,16 @@ object InkInfoUtil {
             install_version = referrerDetails?.installVersion.orEmpty(),
             user_agent = user_agent(appContext),
             lat = adInfo?.isLimitAdTrackingEnabled ?: false,
-            referrer_click_timestamp_seconds = referrerDetails?.referrerClickTimestampSeconds
+            referrer_click_timestamp_milliseconds = referrerDetails?.referrerClickTimestampSeconds
                 ?.times(1000L) ?: firstInstallTimeMillis,
-            install_begin_timestamp_seconds = referrerDetails?.installBeginTimestampSeconds
+            install_begin_timestamp_milliseconds = referrerDetails?.installBeginTimestampSeconds
                 ?.times(1000L) ?: firstInstallTimeMillis,
-            referrer_click_timestamp_server_seconds = referrerDetails?.referrerClickTimestampServerSeconds
+            referrer_click_timestamp_server_milliseconds = referrerDetails?.referrerClickTimestampServerSeconds
                 ?.times(1000L) ?: firstInstallTimeMillis,
-            install_begin_timestamp_server_seconds = referrerDetails?.installBeginTimestampServerSeconds
+            install_begin_timestamp_server_milliseconds = referrerDetails?.installBeginTimestampServerSeconds
                 ?.times(1000L) ?: firstInstallTimeMillis,
-            install_first_seconds = firstInstallTimeMillis,
-            last_update_seconds = if (referrerDetails == null) firstInstallTimeMillis else packageInfo.lastUpdateTime,
+            install_first_milliseconds = firstInstallTimeMillis,
+            last_update_milliseconds = packageInfo.lastUpdateTime,
             google_play_instant = referrerDetails?.googlePlayInstantParam ?: false,
         )
     }
