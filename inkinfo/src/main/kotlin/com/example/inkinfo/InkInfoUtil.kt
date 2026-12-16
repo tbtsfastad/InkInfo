@@ -41,6 +41,7 @@ object InkInfoUtil {
         val google_play_instant: Boolean,
     )
 
+    @Synchronized
     fun distinct_id(context: Context): String {
         val preferences = context.getSharedPreferences("tba_info", Context.MODE_PRIVATE)
         val cachedDistinctId = preferences.getString("dtcdte", null)
